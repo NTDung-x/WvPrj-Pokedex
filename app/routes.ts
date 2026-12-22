@@ -15,5 +15,4 @@ export default [
         route("favourites", "./routes/favourites.tsx"),
     ]),
 
-
 ] satisfies RouteConfig;
