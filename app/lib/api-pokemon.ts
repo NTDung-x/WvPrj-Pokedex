@@ -1,4 +1,3 @@
-// app/lib/api-pokemon.ts
 const GRAPHQL_ENDPOINT = "https://graphql.pokeapi.co/v1beta2";
 
 async function fetchGraphQL<T>(
@@ -137,10 +136,12 @@ export async function getPokemonDetail(
 }
 
 // 3. Tìm kiếm Pokemon theo tên (có thể kết hợp lọc theo hệ)
+// 3. Tìm kiếm Pokemon theo tên / hệ kèm phân trang (limit, offset)
 export async function searchPokemonGraphQL(
   nameQuery: string,
   typeFilter = "",
-  limit = 20
+  limit = 25,
+  offset = 0
 ): Promise<PokemonSummary[]> {
   const where: Record<string, unknown> = {};
   if (nameQuery.trim()) {
@@ -154,8 +155,13 @@ export async function searchPokemonGraphQL(
 
   const query = `
     ${POKEMON_BASIC_FRAGMENT}
-    query SearchPokemon($where: pokemon_bool_exp, $limit: Int) {
-      pokemon(where: $where, limit: $limit, order_by: { id: asc }) {
+    query SearchPokemon($where: pokemon_bool_exp, $limit: Int, $offset: Int) {
+      pokemon(
+        where: $where
+        limit: $limit
+        offset: $offset
+        order_by: { id: asc }
+      ) {
         ...PokemonBasicFields
       }
     }
@@ -163,6 +169,7 @@ export async function searchPokemonGraphQL(
   const data = await fetchGraphQL<{ pokemon: any[] }>(query, {
     where,
     limit,
+    offset,
   });
   return data.pokemon.map(mapToSummary);
 }
