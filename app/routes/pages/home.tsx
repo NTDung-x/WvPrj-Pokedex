@@ -1,7 +1,6 @@
-// app/routes/home.tsx
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import type { Route } from "./+types/home";
+import type { Route } from "../pages/+types/home";
 import { getPokemonDetail } from "~/lib/api-pokemon";
 import { SearchBar, StatBars, TypeChip } from "~/components/pokedex-ui";
 
@@ -34,7 +33,7 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
   return (
     <div className="p-8 flex flex-col min-h-screen">
       <div className="flex justify-end">
-        <SearchBar className="w-[420px]" />
+        <SearchBar className="w-105" />
       </div>
 
       <section className="mt-6 flex-1 bg-white border border-[#E2E8F0] rounded-lg grid grid-cols-1 lg:grid-cols-2 relative pb-14">
@@ -42,7 +41,7 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
           <img
             src={fm.imageUrl}
             alt={fm.name}
-            className="w-[380px] h-[380px] object-contain"
+            className="w-95 h-95 object-contain"
           />
         </div>
 
@@ -90,9 +89,6 @@ export default function HomePage({ loaderData }: Route.ComponentProps) {
               />
             ))}
           </div>
-          <span className="text-[9px] text-slate-400">
-            Featured Pokémon — refreshes every 10s
-          </span>
         </div>
       </section>
     </div>

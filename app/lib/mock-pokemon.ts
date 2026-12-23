@@ -1,9 +1,7 @@
-// app/lib/mock-pokemon.ts
-
 export interface Pokemon {
   id: string;
   name: string;
-  type: string; // Ví dụ: "electric", "fire", "water", "grass"
+  type: string;
   hp: number;
 }
 
