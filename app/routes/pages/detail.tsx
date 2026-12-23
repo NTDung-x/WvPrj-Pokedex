@@ -34,8 +34,29 @@ export function meta({ loaderData }: Route.MetaArgs) {
 export default function PokemonDetail({ loaderData }: Route.ComponentProps) {
   const { pokemon, isFav } = loaderData;
   const location = useLocation();
-  const backTo =
-    (location.state as { from?: string } | null)?.from || "/search";
+  const state = location.state as { from?: string; ids?: number[] } | null;
+
+  const backTo = state?.from || "/search";
+  const ids = state?.ids;
+  const currentIndex = ids ? ids.indexOf(pokemon.id) : -1;
+
+  // Nếu có danh sách ngữ cảnh -> lấy phần tử liền kề trong danh sách
+  // Nếu mở trực tiếp URL -> lấy phần tử có id - 1 / id + 1
+  const prevId =
+    currentIndex !== -1
+      ? currentIndex > 0
+        ? ids![currentIndex - 1]
+        : null
+      : pokemon.id > 1
+        ? pokemon.id - 1
+        : null;
+
+  const nextId =
+    currentIndex !== -1
+      ? currentIndex < ids!.length - 1
+        ? ids![currentIndex + 1]
+        : null
+      : pokemon.id + 1;
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-8 relative">
@@ -47,10 +68,10 @@ export default function PokemonDetail({ loaderData }: Route.ComponentProps) {
       </Link>
 
       <div className="relative w-full max-w-230">
-        {pokemon.id > 1 && (
+        {prevId !== null && (
           <Link
-            to={`/pokemon/${pokemon.id - 1}`}
-            state={{ from: backTo }}
+            to={`/pokemon/${prevId}`}
+            state={{ from: backTo, ids }}
             replace
             aria-label="Previous"
             className="absolute -left-14 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white border border-[#E2E8F0] flex items-center justify-center hover:bg-slate-50"
@@ -59,15 +80,17 @@ export default function PokemonDetail({ loaderData }: Route.ComponentProps) {
           </Link>
         )}
 
-        <Link
-          to={`/pokemon/${pokemon.id + 1}`}
-          state={{ from: backTo }}
-          replace
-          aria-label="Next"
-          className="absolute -right-14 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white border border-[#E2E8F0] flex items-center justify-center hover:bg-slate-50"
-        >
-          <ChevronRight size={20} />
-        </Link>
+        {nextId !== null && (
+          <Link
+            to={`/pokemon/${nextId}`}
+            state={{ from: backTo, ids }}
+            replace
+            aria-label="Next"
+            className="absolute -right-14 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white border border-[#E2E8F0] flex items-center justify-center hover:bg-slate-50"
+          >
+            <ChevronRight size={20} />
+          </Link>
+        )}
 
         <div className="bg-white border border-[#E2E8F0] rounded-lg p-10 relative">
           <div className="absolute top-6 right-6">

@@ -31,6 +31,7 @@ export default function TypePage({ loaderData }: Route.ComponentProps) {
   const { pokemonList, typeName, page, favIds } = loaderData;
   const favSet = new Set(favIds);
   const [list, setList] = useState(false);
+  const contextIds = pokemonList.map((p) => p.id);
 
   return (
     <div className="p-8">
@@ -82,6 +83,7 @@ export default function TypePage({ loaderData }: Route.ComponentProps) {
                 pokemon={p}
                 isFav={favSet.has(p.id)}
                 list={list}
+                contextIds={contextIds}
               />
             ))}
           </div>

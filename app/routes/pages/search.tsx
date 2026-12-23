@@ -35,6 +35,8 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
   const title = query
     ? `Results for "${query}"`
     : `All Pokémon (Page ${page})`;
+  
+  const contextIds = results.map((p) => p.id);
 
   return (
     <div className="p-8">
@@ -84,6 +86,7 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
                 pokemon={p}
                 isFav={favSet.has(p.id)}
                 list={list}
+                contextIds={contextIds}
               />
             ))}
           </div>

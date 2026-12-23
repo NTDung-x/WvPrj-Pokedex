@@ -40,6 +40,7 @@ export default function FavouritesPage({ loaderData }: Route.ComponentProps) {
   const { favorites, query, favIds } = loaderData;
   const favSet = new Set(favIds);
   const [list, setList] = useState(false);
+  const contextIds = favorites.map((p) => p.id);
 
   return (
     <div className="p-8">
@@ -84,6 +85,7 @@ export default function FavouritesPage({ loaderData }: Route.ComponentProps) {
               pokemon={p}
               isFav={favSet.has(p.id)}
               list={list}
+              contextIds={contextIds}
             />
           ))}
         </div>

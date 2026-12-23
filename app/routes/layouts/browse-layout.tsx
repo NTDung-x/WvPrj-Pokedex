@@ -32,7 +32,7 @@ export default function BrowseLayout({ loaderData }: Route.ComponentProps) {
           <div className="w-8 h-8 rounded-full border-2 border-slate-800 overflow-hidden relative bg-white shrink-0">
             <div className="absolute inset-x-0 top-0 h-1/2 bg-[#F43F5E]" />
             <div className="absolute inset-x-0 top-1/2 h-0.5 -mt-px bg-slate-800" />
-            <div className="absolute left-1/2 top-1/2 w-2.5 h-2.5 ml-[-5px] mt-[-5px] rounded-full bg-white border-2 border-slate-800" />
+            <div className="absolute left-1/2 top-1/2 w-2.5 h-2.5 -ml-1.25 -mt-1.25 rounded-full bg-white border-2 border-slate-800" />
           </div>
           <span className="text-sm font-bold tracking-tight text-[#1E293B]">
             Pokédex
@@ -84,7 +84,7 @@ export default function BrowseLayout({ loaderData }: Route.ComponentProps) {
                   }
                 >
                   <span
-                    className="w-2.5 h-2.5 rounded-[2px] shrink-0"
+                    className="w-2.5 h-2.5 rounded-xs shrink-0"
                     style={{ background: TYPE_COLORS[t] || "#64748B" }}
                   />
                   {t}
