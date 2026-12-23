@@ -1,4 +1,4 @@
-import { Form, Link, useFetcher } from "react-router";
+import { Form, Link, useFetcher, useLocation } from "react-router";
 import { Heart, Search } from "lucide-react";
 import type { PokemonSummary } from "~/lib/api-pokemon";
 
@@ -112,19 +112,19 @@ export function StatBars({
   return (
     <div className="space-y-3">
       {stats.map((s) => (
-        <div key={s.name} className="flex items-center gap-4 text-sm">
-          <span className="w-16 text-slate-500">
-            {STAT_LABELS[s.name] || s.name}
-          </span>
-          <span className="w-8 font-semibold tabular-nums text-[#1E293B]">
-            {s.baseStat}
-          </span>
-          <div className="flex-1 h-2 bg-[#E2E8F0] rounded-sm overflow-hidden">
-            <div
-              className="h-full bg-[#2563EB]"
-              style={{ width: `${Math.min(100, (s.baseStat / 160) * 100)}%` }}
-            />
-          </div>
+        <div key={s.name} className="flex items-center gap-3 text-[10px]">
+            <span className="w-24 text-slate-500 shrink-0">
+                {STAT_LABELS[s.name] || s.name}
+            </span>
+            <span className="w-8 font-semibold tabular-nums text-[#1E293B]">
+                {s.baseStat}
+            </span>
+            <div className="flex-1 h-2 bg-[#E2E8F0] rounded-sm overflow-hidden">
+                <div
+                className="h-full bg-[#2563EB]"
+                style={{ width: `${Math.min(100, (s.baseStat / 160) * 100)}%` }}
+                />
+            </div>
         </div>
       ))}
     </div>
@@ -140,11 +140,15 @@ export function PokemonCard({
   isFav: boolean;
   list?: boolean;
 }) {
+  const location = useLocation();
+  const from = `${location.pathname}${location.search}`;
+
   if (list) {
     return (
       <div className="flex items-center gap-4 bg-white border border-[#E2E8F0] rounded-lg px-4 py-2 hover:bg-slate-50">
         <Link
           to={`/pokemon/${pokemon.id}`}
+          state={{ from }}
           className="flex items-center gap-4 flex-1 min-w-0"
         >
           <img
@@ -178,6 +182,7 @@ export function PokemonCard({
       </div>
       <Link
         to={`/pokemon/${pokemon.id}`}
+        state={{ from }}
         className="flex flex-col items-center w-full h-full"
       >
         <span className="self-start text-xs text-slate-400">#{pokemon.id}</span>
