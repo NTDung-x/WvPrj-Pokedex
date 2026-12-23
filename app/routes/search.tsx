@@ -1,6 +1,6 @@
 import { Form } from "react-router";
 import type { Route } from "./+types/search";
-import { searchPokemon } from "~/mock/mock-pokemon";
+import { searchPokemon } from "~/lib/mock-pokemon";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);

@@ -1,6 +1,6 @@
 import { isRouteErrorResponse, useRouteError } from "react-router";
 import type { Route } from "./+types/detail";
-import { getPokemonById } from "~/mock/mock-pokemon";
+import { getPokemonById } from "~/lib/mock-pokemon";
 
 export async function loader({ params }: Route.LoaderArgs) {
   const pokemon = await getPokemonById(params.id);

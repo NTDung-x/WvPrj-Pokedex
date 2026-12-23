@@ -1,6 +1,6 @@
 import { Form } from "react-router";
 import type { Route } from "./+types/favourites";
-import { addFavorite, getFavoritePokemon, removeFavorite } from "~/mock/mock-pokemon";
+import { addFavorite, getFavoritePokemon, removeFavorite } from "~/lib/mock-pokemon";
 
 export async function loader() {
   const favorites = await getFavoritePokemon();
