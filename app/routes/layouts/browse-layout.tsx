@@ -1,4 +1,3 @@
-// app/routes/layouts/browse-layout.tsx
 import { useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigation } from "react-router";
 import { Home, Search, Layers, Star, ChevronDown } from "lucide-react";

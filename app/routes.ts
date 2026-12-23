@@ -1,18 +1,12 @@
-import { type RouteConfig, index, route, layout, prefix } from "@react-router/dev/routes";
+// app/routes.ts
+import { type RouteConfig, index, route, layout } from "@react-router/dev/routes";
 
 export default [
+  layout("./routes/layouts/browse-layout.tsx", [
     index("routes/home.tsx"),
-
-    // route("pokemon", "./routes/pokemon/index.tsx"),
-    // route("pokemon/:id", "./routes/pokemon/detail.tsx"),
-    // có thể viết: 
-    ...prefix("pokemon", [index("./routes/pokemon/index.tsx"), 
-        route(":id", "./routes/pokemon/detail.tsx")]),
-
-    layout("./routes/layouts/browse-layout.tsx", [
-        route("type/:name", "./routes/type.tsx"),  // Lọc theo hệ
-        route("search", "./routes/search.tsx"),    // Tìm kiếm
-        route("favourites", "./routes/favourites.tsx"),
-    ]),
-
+    route("search", "./routes/search.tsx"),
+    route("type/:name", "./routes/type.tsx"),
+    route("favourites", "./routes/favourites.tsx"),
+    route("pokemon/:id", "./routes/pokemon/detail.tsx"),
+  ]),
 ] satisfies RouteConfig;
