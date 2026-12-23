@@ -1,13 +1,13 @@
-import { Form } from "react-router";
+import { Form, Link } from "react-router";
 import type { Route } from "./+types/search";
-import { searchPokemon } from "~/lib/mock-pokemon";
+import { searchPokemonGraphQL } from "~/lib/api-pokemon";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const url = new URL(request.url);
   const query = url.searchParams.get("q") || "";
   const type = url.searchParams.get("type") || "";
 
-  const results = await searchPokemon(query, type);
+  const results = await searchPokemonGraphQL(query, type, 24);
   return { results, query, type };
 }
 
@@ -23,28 +23,37 @@ export default function SearchPage({ loaderData }: Route.ComponentProps) {
           type="text"
           name="q"
           defaultValue={query}
-          placeholder="Nhập tên Pokemon..."
-          className="border px-3 py-2 rounded"
+          placeholder="Nhập tên Pokemon (vd: pika, char)..."
+          className="border px-3 py-2 rounded flex-1"
         />
         <select name="type" defaultValue={type} className="border px-3 py-2 rounded">
           <option value="">Tất cả hệ</option>
-          <option value="electric">Hệ Điện</option>
           <option value="fire">Hệ Lửa</option>
           <option value="water">Hệ Nước</option>
           <option value="grass">Hệ Cỏ</option>
+          <option value="electric">Hệ Điện</option>
+          <option value="ghost">Hệ Ma</option>
         </select>
         <button type="submit" className="bg-blue-600 text-white px-4 py-2 rounded">
           Tìm
         </button>
       </Form>
 
-      <ul className="space-y-2">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         {results.map((p) => (
-          <li key={p.id} className="capitalize">
-            #{p.id} - {p.name} ({p.type})
-          </li>
+          <Link
+            key={p.id}
+            to={`/pokemon/${p.id}`}
+            className="border rounded p-3 bg-white hover:shadow flex items-center gap-3"
+          >
+            <img src={p.imageUrl} alt={p.name} className="w-14 h-14 object-contain" />
+            <div>
+              <p className="font-semibold capitalize">#{p.id} {p.name}</p>
+              <p className="text-xs text-gray-500 capitalize">{p.types.join(", ")}</p>
+            </div>
+          </Link>
         ))}
-      </ul>
+      </div>
     </div>
   );
 }

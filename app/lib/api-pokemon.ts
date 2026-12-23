@@ -1,12 +1,13 @@
-const GRAPHQL_ENDPOINT = "https://beta.pokeapi.co/graphql/v1beta";
+// app/lib/api-pokemon.ts
+const GRAPHQL_ENDPOINT = "https://graphql.pokeapi.co/v1beta2";
 
-// Hàm helper gửi request GraphQL dùng chung
-async function fetchGraphQL<T>(query: string, variables?: Record<string, unknown>): Promise<T> {
+async function fetchGraphQL<T>(
+  query: string,
+  variables?: Record<string, unknown>
+): Promise<T> {
   const response = await fetch(GRAPHQL_ENDPOINT, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ query, variables }),
   });
 
@@ -22,7 +23,6 @@ async function fetchGraphQL<T>(query: string, variables?: Record<string, unknown
   return json.data as T;
 }
 
-// Kiểu dữ liệu khớp với cấu trúc PokeAPI GraphQL
 export interface PokemonSummary {
   id: number;
   name: string;
@@ -31,16 +31,19 @@ export interface PokemonSummary {
 }
 
 export interface PokemonDetailData extends PokemonSummary {
+  height: number;
+  weight: number;
+  abilities: string[];
   stats: { name: string; baseStat: number }[];
 }
 
-// Helper lấy ảnh an toàn từ trường sprites (dạng JSON string hoặc object)
 function extractSpriteUrl(spritesField: unknown, id: number): string {
   try {
-    const parsed = typeof spritesField === "string" ? JSON.parse(spritesField) : spritesField;
+    const parsed =
+      typeof spritesField === "string" ? JSON.parse(spritesField) : spritesField;
     return (
-      parsed?.other?.["official-artwork"]?.front_default ||
-      parsed?.front_default ||
+      (parsed as any)?.other?.["official-artwork"]?.front_default ||
+      (parsed as any)?.front_default ||
       `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`
     );
   } catch {
@@ -48,72 +51,133 @@ function extractSpriteUrl(spritesField: unknown, id: number): string {
   }
 }
 
-// Fragment tái sử dụng cho các trường cơ bản
 const POKEMON_BASIC_FRAGMENT = `
-  fragment PokemonBasicFields on pokemon_v2_pokemon {
+  fragment PokemonBasicFields on pokemon {
     id
     name
-    pokemon_v2_pokemontypes {
-      pokemon_v2_type {
+    pokemontypes {
+      type {
         name
       }
     }
-    pokemon_v2_pokemonsprites {
+    pokemonsprites {
       sprites
     }
   }
 `;
 
-// 1. Lấy danh sách Pokemon có phân trang (limit, offset)
-export async function getPokemonList(limit = 20, offset = 0): Promise<PokemonSummary[]> {
+function mapToSummary(p: any): PokemonSummary {
+  return {
+    id: p.id,
+    name: p.name,
+    types: p.pokemontypes.map((t: any) => t.type.name),
+    imageUrl: extractSpriteUrl(p.pokemonsprites?.[0]?.sprites, p.id),
+  };
+}
+
+// 1. Lấy danh sách Pokemon có phân trang (dùng cho Home)
+export async function getPokemonList(
+  limit = 20,
+  offset = 0
+): Promise<PokemonSummary[]> {
   const query = `
     ${POKEMON_BASIC_FRAGMENT}
     query GetPokemon($limit: Int, $offset: Int) {
-      pokemon_v2_pokemon(limit: $limit, offset: $offset, order_by: { id: asc }) {
+      pokemon(limit: $limit, offset: $offset, order_by: { id: asc }) {
         ...PokemonBasicFields
       }
     }
   `;
-
-  const data = await fetchGraphQL<{ pokemon_v2_pokemon: any[] }>(query, { limit, offset });
-
-  return data.pokemon_v2_pokemon.map((p) => ({
-    id: p.id,
-    name: p.name,
-    types: p.pokemon_v2_pokemontypes.map((t: any) => t.pokemon_v2_type.name),
-    imageUrl: extractSpriteUrl(p.pokemon_v2_pokemonsprites?.[0]?.sprites, p.id),
-  }));
+  const data = await fetchGraphQL<{ pokemon: any[] }>(query, {
+    limit,
+    offset,
+  });
+  return data.pokemon.map(mapToSummary);
 }
 
-// 2. Lấy chi tiết 1 Pokemon theo ID (kèm chỉ số stats)
-export async function getPokemonDetail(id: number): Promise<PokemonDetailData | null> {
+// 2. Lấy chi tiết 1 Pokemon (chỉ số, loại, khả năng)
+export async function getPokemonDetail(
+  id: number
+): Promise<PokemonDetailData | null> {
   const query = `
     ${POKEMON_BASIC_FRAGMENT}
     query GetPokemonDetail($id: Int!) {
-      pokemon_v2_pokemon(where: { id: { _eq: $id } }) {
+      pokemon(where: { id: { _eq: $id } }) {
         ...PokemonBasicFields
-        pokemon_v2_pokemonstats {
+        height
+        weight
+        pokemonabilities {
+          ability {
+            name
+          }
+        }
+        pokemonstats {
           base_stat
-          pokemon_v2_stat {
+          stat {
             name
           }
         }
       }
     }
   `;
-
-  const data = await fetchGraphQL<{ pokemon_v2_pokemon: any[] }>(query, { id });
-  const p = data.pokemon_v2_pokemon[0];
+  const data = await fetchGraphQL<{ pokemon: any[] }>(query, { id });
+  const p = data.pokemon[0];
   if (!p) return null;
 
   return {
-    id: p.id,
-    name: p.name,
-    types: p.pokemon_v2_pokemontypes.map((t: any) => t.pokemon_v2_type.name),
-    imageUrl: extractSpriteUrl(p.pokemon_v2_pokemonsprites?.[0]?.sprites, p.id),
-    stats: p.pokemon_v2_pokemonstats.map((s: any) => ({
-      name: s.pokemon_v2_stat.name,
+    ...mapToSummary(p),
+    height: p.height,
+    weight: p.weight,
+    abilities: p.pokemonabilities.map((a: any) => a.ability.name),
+    stats: p.pokemonstats.map((s: any) => ({
+      name: s.stat.name,
       baseStat: s.base_stat,
     })),
   };
+}
+
+// 3. Tìm kiếm Pokemon theo tên (có thể kết hợp lọc theo hệ)
+export async function searchPokemonGraphQL(
+  nameQuery: string,
+  typeFilter = "",
+  limit = 20
+): Promise<PokemonSummary[]> {
+  const where: Record<string, unknown> = {};
+  if (nameQuery.trim()) {
+    where.name = { _ilike: `%${nameQuery.trim().toLowerCase()}%` };
+  }
+  if (typeFilter.trim()) {
+    where.pokemontypes = {
+      type: { name: { _eq: typeFilter.trim().toLowerCase() } },
+    };
+  }
+
+  const query = `
+    ${POKEMON_BASIC_FRAGMENT}
+    query SearchPokemon($where: pokemon_bool_exp, $limit: Int) {
+      pokemon(where: $where, limit: $limit, order_by: { id: asc }) {
+        ...PokemonBasicFields
+      }
+    }
+  `;
+  const data = await fetchGraphQL<{ pokemon: any[] }>(query, {
+    where,
+    limit,
+  });
+  return data.pokemon.map(mapToSummary);
+}
+
+// 4. Lấy danh sách Pokemon theo mảng ID (dùng cho trang Yêu thích)
+export async function getPokemonByIds(ids: number[]): Promise<PokemonSummary[]> {
+  if (ids.length === 0) return [];
+  const query = `
+    ${POKEMON_BASIC_FRAGMENT}
+    query GetPokemonByIds($ids: [Int!]) {
+      pokemon(where: { id: { _in: $ids } }, order_by: { id: asc }) {
+        ...PokemonBasicFields
+      }
+    }
+  `;
+  const data = await fetchGraphQL<{ pokemon: any[] }>(query, { ids });
+  return data.pokemon.map(mapToSummary);
 }
