@@ -181,3 +181,17 @@ export async function getPokemonByIds(ids: number[]): Promise<PokemonSummary[]> 
   const data = await fetchGraphQL<{ pokemon: any[] }>(query, { ids });
   return data.pokemon.map(mapToSummary);
 }
+
+// 5. Hàm trả về toàn bộ các hệ đang có
+export async function getAllTypes(): Promise<string[]> {
+  const query = `
+    query GetAllTypes {
+      type(order_by: { name: asc }) {
+        name
+      }
+    }
+  `;
+  const data = await fetchGraphQL<{ type: { name: string }[] }>(query);
+  // Lọc bỏ các hệ đặc biệt rỗng nếu muốn, hoặc giữ nguyên để bạn xem hết 1 lượt
+  return data.type.map((t) => t.name);
+}
